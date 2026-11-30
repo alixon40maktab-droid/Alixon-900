@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilimdonlar Olami — Bolalar Ta'lim Platformasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Fredoka (bolalar uchun yumshoq va o'qishli shriftlar) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js (tashqi audio fayllarsiz yoqimli o'yin tovushlari uchun) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        skysoft: '#E0F2FE',
+                        sunyellow: '#FACC15',
+                        mintfresh: '#34D399',
+                        coralpop: '#FB7185',
+                        grapejoy: '#A78BFA',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #E0F2FE 0%, #FEF9C3 50%, #DCFCE7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* 3D tugma effekti */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-3d:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* Suzuvchi animatsiya */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        /* Sakrash animatsiyasi */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Qaltirash (noto'g'ri javobda) */
+        @keyframes wiggle {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-wiggle {
+            animation: wiggle 0.4s ease-in-out;
+        }
+
+        /* Konfetti zarrachalari */
+        .confetti-piece {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 1.8s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #93C5FD;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 select-none pb-12">
+
+    <!-- YUQORI PROFIL VA BALLAR PANELI (HEADER) -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Brend va Avatar -->
+            <div class="flex items-center gap-3">
+                <button onclick="openAvatarModal()" title="Avatarni o'zgartirish" class="relative group bg-gradient-to-tr from-amber-300 to-yellow-200 p-2 rounded-2xl border-2 border-amber-400 shadow-sm hover:scale-105 transition cursor-pointer">
+                    <span id="current-avatar" class="text-3xl sm:text-4xl block">🦁</span>
+                    <span class="absolute -bottom-1 -right-1 bg-sky-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-white">✏️</span>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-sky-600 via-indigo-600 to-rose-500 bg-clip-text text-transparent">
+                            Bilimdonlar Olami
+                        </h1>
+                        <button onclick="toggleSound()" id="sound-btn" class="p-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 text-sm font-bold transition" title="Ovozni yoqish/o'chirish">
+                            🔊
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600">
+                        <span id="player-name-display" class="text-indigo-600">Jasur</span>
+                        <span>•</span>
+                        <span id="level-badge" class="bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-300">
+                            1-Daraja: Yangi Bilimdon
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daraja Progress Bari (O'rta qism) -->
+            <div class="order-3 md:order-2 w-full md:w-64 lg:w-80 bg-slate-100 p-2 rounded-2xl border-2 border-slate-200">
+                <div class="flex justify-between text-xs font-extrabold mb-1 px-1">
+                    <span class="text-indigo-600" id="level-progress-label">Keyingi darajagacha</span>
+                    <span class="text-slate-600" id="xp-fraction">40 / 100 XP</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                    <div id="xp-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-500 rounded-full transition-all duration-500" style="width: 40%;"></div>
+                </div>
+            </div>
+
+            <!-- Ballar, Yulduzlar va Olov (Streak) -->
+            <div class="order-2 md:order-3 flex items-center gap-2 sm:gap-3">
+                <!-- Olov / Streak -->
+                <div class="flex items-center gap-1.5 bg-orange-100 border-2 border-orange-300 px-3 py-1.5 rounded-2xl" title="Kunlik faollik">
+                    <span class="text-lg sm:text-xl">🔥</span>
+                    <span id="streak-count" class="font-display font-bold text-orange-600 text-base sm:text-lg">3</span>
+                </div>
+
+                <!-- Yulduzchalar -->
+                <div class="flex items-center gap-1.5 bg-yellow-100 border-2 border-yellow-300 px-3 py-1.5 rounded-2xl" title="To'plangan yulduzlar">
+                    <span class="text-lg sm:text-xl">⭐</span>
+                    <span id="star-count" class="font-display font-bold text-amber-600 text-base sm:text-lg">4</span>
+                </div>
+
+                <!-- Umumiy XP -->
+                <div class="flex items-center gap-1.5 bg-indigo-100 border-2 border-indigo-300 px-3 py-1.5 rounded-2xl" title="Umumiy ballar">
+                    <span class="text-lg sm:text-xl">⚡</span>
+                    <span id="xp-count" class="font-display font-bold text-indigo-700 text-base sm:text-lg">40 XP</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ASOSIY NAVIGATSIYA TUGMALARI -->
+    <nav class="max-w-6xl mx-auto px-4 pt-5 pb-2 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2 sm:gap-3">
+            <button onclick="switchTab('worlds')" id="tab-worlds" class="btn-3d px-5 py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg bg-sky-500 text-white border-2 border-sky-600 flex items-center gap-2 cursor-pointer">
+                <span>🌍</span> Fanlar Olami
+            </button>
+            <button onclick="switchTab('rewards')" id="tab-rewards" class="btn-3d px-5 py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg bg-white text-slate-700 border-2 border-slate-200 hover:bg-amber-50 flex items-center gap-2 cursor-pointer">
+                <span>🏆</span> Mukofotlar va Reyting
+            </button>
+        </div>
+
+        <!-- Ota-ona / O'qituvchi uchun savol qo'shish tugmasi -->
+        <button onclick="openAddQuestionModal()" class="btn-3d px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-emerald-500 hover:bg-emerald-600 text-white border-2 border-emerald-600 flex items-center gap-2 cursor-pointer">
+            <span>➕</span> Yangi Savol Qo‘shish
+        </button>
+    </nav>
+
+    <!-- ASOSIY KONTENT MAYDONI -->
+    <main class="max-w-6xl mx-auto px-4 mt-4">
+
+        <!-- 1. FANLAR OLAMI BO'LIMI -->
+        <section id="view-worlds" class="animate-pop">
+            <!-- Salomlashuv banneri -->
+            <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-500 rounded-3xl p-6 sm:p-8 text-white shadow-lg border-4 border-white/40 mb-6 relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block bg-white/25 backdrop-blur-sm px-3 py-1 rounded-full text-xs sm:text-sm font-bold mb-2">
+                        🔥 Zukko bilimdonlar uchun kuchaytirilgan rejim!
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-bold mb-2 leading-tight">
+                        Murakkab jumboqlarni yech va Boss Sinovidan o‘t! 🐉
+                    </h2>
+                    <p class="text-white/90 text-sm sm:text-base font-semibold mb-4">
+                        Qiyinlik darajasini tanla, ketma-ket to‘g‘ri javoblar bilan <span class="underline decoration-yellow-300 decoration-2">2x / 3x Combo XP</span> yig‘ va har bir fan oxiridagi <span class="underline decoration-yellow-300 decoration-2">Boss Sinovini</span> zabt et!
+                    </p>
+
+                    <!-- Qiyinlik darajasini tanlash paneli -->
+                    <div class="inline-flex flex-wrap items-center gap-2 bg-slate-900/35 backdrop-blur-md p-2 rounded-2xl border border-white/25">
+                        <span class="text-xs font-extrabold uppercase px-2 text-yellow-200">Daraja:</span>
+                        <button onclick="setDifficulty('medium')" id="diff-btn-medium" class="px-3.5 py-1.5 rounded-xl font-display font-bold text-sm bg-amber-400 text-slate-900 shadow transition cursor-pointer">
+                            ⚡ O‘rta (1x XP)
+                        </button>
+                        <button onclick="setDifficulty('hard')" id="diff-btn-hard" class="px-3.5 py-1.5 rounded-xl font-display font-bold text-sm bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+                            🔥 Qiyin (1.5x XP)
+                        </button>
+                        <button onclick="setDifficulty('expert')" id="diff-btn-expert" class="px-3.5 py-1.5 rounded-xl font-display font-bold text-sm bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+                            👑 Ekspert (2x XP)
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden sm:flex text-7xl absolute right-8 bottom-4 animate-float opacity-95">
+                    🐉
+                </div>
+            </div>
+
+            <!-- 4 ta asosiy fan kartochkalari -->
+            <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- JavaScript orqali dinamik to'ldiriladi -->
+            </div>
+        </section>
+
+        <!-- 2. DARS VA VIKTORINA BO'LIMI -->
+        <section id="view-quiz" class="hidden animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <button onclick="exitQuizToWorlds()" class="btn-3d bg-white hover:bg-slate-50 text-slate-700 font-bold px-4 py-2 rounded-2xl border-2 border-slate-200 flex items-center gap-2 cursor-pointer">
+                    <span>⬅️</span> Fanlarga qaytish
+                </button>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Combo ko'rsatkichi -->
+                    <div id="combo-badge" class="hidden px-3.5 py-1.5 rounded-full font-display font-bold text-sm bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow animate-pop">
+                        🔥 2x COMBO!
+                    </div>
+                    <!-- Boss jonlari (faqat Boss rejimida ko'rinadi) -->
+                    <div id="boss-lives-box" class="hidden px-3.5 py-1.5 rounded-full font-display font-bold text-sm bg-rose-100 border-2 border-rose-400 text-rose-700">
+                        ❤️ ❤️ ❤️
+                    </div>
+                    <div id="quiz-subject-pill" class="px-4 py-1.5 rounded-full font-display font-bold text-white bg-sky-500 shadow-sm">
+                        Matematika
+                    </div>
+                </div>
+            </div>
+
+            <!-- Qisqa qiziqarli dars kartochkasi (Mini-Lesson) -->
+            <div id="mini-lesson-box" class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-amber-300 shadow-md mb-6 flex flex-col sm:flex-row items-center gap-4">
+                <div id="lesson-emoji" class="text-5xl sm:text-6xl bg-amber-100 p-4 rounded-2xl border-2 border-amber-200 shrink-0">
+                    🧮
+                </div>
+                <div class="flex-1 text-center sm:text-left">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                        💡 Strategiya va Formula
+                    </span>
+                    <h3 id="lesson-title" class="text-xl font-bold text-slate-800 mt-1">Tenglamalar va Foizlar Siri</h3>
+                    <p id="lesson-text" class="text-slate-600 font-semibold text-sm sm:text-base mt-1">
+                        Noma’lum sonni topishda amallarni teskari tartibda bajar! Masalan: 3x + 5 = 20 bo‘lsa, avval 20 dan 5 ni ayir (15), keyin 3 ga bo‘l (x = 5).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Viktorina savol oynasi -->
+            <div id="quiz-card" class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-sky-300 shadow-xl relative">
+                <!-- Savol raqami, taymer va progress -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-2">
+                        <span id="question-counter" class="font-display font-bold text-sky-600 bg-sky-100 px-4 py-1.5 rounded-full text-sm sm:text-base">
+                            Savol 1 / 5
+                        </span>
+                        <span id="question-diff-tag" class="font-bold text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                            ⚡ O‘rta
+                        </span>
+                    </div>
+
+                    <!-- Taymer (Boss yoki Ekspert rejimida ishlaydi) -->
+                    <div id="timer-pill" class="hidden flex items-center gap-1.5 font-display font-bold text-base px-4 py-1.5 rounded-full bg-rose-100 text-rose-700 border-2 border-rose-300">
+                        <span>⏱️</span>
+                        <span id="timer-seconds">25s</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Maslahat (Hint) tugmasi -->
+                        <button id="hint-btn" onclick="useSmartHint()" class="btn-3d px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-yellow-300 hover:bg-yellow-400 text-slate-900 border-2 border-yellow-500 flex items-center gap-1 cursor-pointer" title="5 yulduzcha evaziga yordam olish">
+                            <span>💡</span> Maslahat (-5 ⭐)
+                        </button>
+                        <span id="question-xp-tag" class="font-bold text-sm text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+                            +30 XP
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Progress chizig'i -->
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200 mb-6">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 20%;"></div>
+                </div>
+
+                <!-- Savol matni va katta rasm/emoji -->
+                <div class="text-center mb-6">
+                    <div id="question-visual" class="text-4xl sm:text-5xl font-display font-bold text-indigo-600 mb-4 inline-block bg-indigo-50 px-6 py-3 rounded-2xl border-2 border-indigo-200 animate-float">
+                        3x + 5 = 20
+                    </div>
+                    <h3 id="question-text" class="text-xl sm:text-2xl font-bold text-slate-800 leading-snug max-w-3xl mx-auto">
+                        Tenglamani yeching: agar 3x + 5 = 20 bo‘lsa, x nechaga teng?
+                    </h3>
+                </div>
+
+                <!-- Aqlli Maslahat (Hint) qutisi -->
+                <div id="hint-box" class="hidden mb-5 p-4 rounded-2xl bg-yellow-50 border-2 border-yellow-300 text-amber-900 font-semibold text-sm sm:text-base flex items-start gap-3 animate-pop">
+                    <span class="text-2xl">💡</span>
+                    <div>
+                        <span class="font-extrabold uppercase text-xs text-amber-700 block">Aqlli Maslahat:</span>
+                        <span id="hint-text"></span>
+                    </div>
+                </div>
+
+                <!-- Javob variantlari (4 ta katta tugma) -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Dinamik tugmalar -->
+                </div>
+
+                <!-- Natija xabari va Qadamma-qadam tushuntirish (Feedback banner) -->
+                <div id="feedback-box" class="hidden mt-6 p-5 sm:p-6 rounded-2xl border-2 text-left animate-pop">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <p id="feedback-title" class="font-display text-xl sm:text-2xl font-bold"></p>
+                    </div>
+                    <div class="bg-white/80 rounded-xl p-3.5 border border-black/10 mt-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 block mb-1">📘 Qadamma-qadam yechim:</span>
+                        <p id="feedback-desc" class="text-sm sm:text-base font-semibold leading-relaxed"></p>
+                    </div>
+                    <div class="text-right">
+                        <button id="next-question-btn" onclick="nextQuestion()" class="btn-3d mt-4 px-6 py-2.5 rounded-2xl font-display font-bold text-white bg-indigo-600 hover:bg-indigo-700 border-2 border-indigo-800 cursor-pointer">
+                            Keyingi savol ➡️
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viktorina yakuni oynasi -->
+            <div id="quiz-summary" class="hidden bg-white rounded-3xl p-8 border-4 border-emerald-300 shadow-xl text-center animate-pop">
+                <div id="summary-emoji" class="text-7xl mb-4">🎉</div>
+                <h3 id="summary-heading" class="text-3xl font-bold text-slate-800 mb-2">Barakalla! Bo‘lim yakunlandi!</h3>
+                <p id="summary-stats" class="text-lg font-semibold text-slate-600 mb-6">
+                    Sen 5 ta savoldan 5 tasiga to‘g‘ri javob berding!
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 mb-6">
+                    <div class="bg-indigo-50 border-2 border-indigo-200 px-5 py-3 rounded-2xl">
+                        <div class="text-xs font-bold text-indigo-500 uppercase">Yig‘ilgan ball</div>
+                        <div id="summary-xp" class="text-2xl font-display font-bold text-indigo-700">+150 XP</div>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-200 px-5 py-3 rounded-2xl">
+                        <div class="text-xs font-bold text-amber-600 uppercase">Yulduzchalar</div>
+                        <div id="summary-stars" class="text-2xl font-display font-bold text-amber-600">+5 ⭐</div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button id="summary-boss-btn" onclick="startBossFromSummary()" class="btn-3d px-6 py-3 rounded-2xl font-display font-bold bg-gradient-to-r from-rose-500 to-orange-500 text-white border-2 border-rose-700 cursor-pointer">
+                        🐉 Boss Sinovini Boshlash!
+                    </button>
+                    <button onclick="restartCurrentSubject()" class="btn-3d px-6 py-3 rounded-2xl font-display font-bold bg-amber-400 hover:bg-amber-500 text-slate-900 border-2 border-amber-600 cursor-pointer">
+                        🔄 Qayta o‘ynash
+                    </button>
+                    <button onclick="exitQuizToWorlds()" class="btn-3d px-6 py-3 rounded-2xl font-display font-bold bg-sky-500 hover:bg-sky-600 text-white border-2 border-sky-700 cursor-pointer">
+                        🌍 Boshqa fan tanlash
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MUKOFOTLAR VA REYTING BO'LIMI -->
+        <section id="view-rewards" class="hidden animate-pop space-y-6">
+            <!-- Yutuq nishonlari (Badges) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-amber-300 shadow-lg">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">🏅 Mening Yutuq Nishonlarim</h2>
+                        <p class="text-slate-500 font-semibold text-sm sm:text-base">Ballar to‘pla va barcha oltin nishonlarni och!</p>
+                    </div>
+                    <span id="badges-unlocked-count" class="bg-amber-100 text-amber-700 font-display font-bold px-4 py-1.5 rounded-full border-2 border-amber-300">
+                        1 / 6 Ochiq
+                    </span>
+                </div>
+
+                <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Dinamik nishonlar -->
+                </div>
+            </div>
+
+            <!-- Do'stona Reyting Jadvali (Leaderboard) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-indigo-300 shadow-lg">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">🏆 Bilimdonlar Reytingi</h2>
+                <p class="text-slate-500 font-semibold text-sm sm:text-base mb-5">Ko‘proq savol yechib, 1-o‘ringa ko‘taril!</p>
+
+                <div id="leaderboard-list" class="space-y-3">
+                    <!-- Dinamik reyting -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- AVATAR VA ISM TANLASH MODALI -->
+    <div id="avatar-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-sky-300 shadow-2xl animate-pop">
+            <h3 class="text-2xl font-bold text-center text-slate-800 mb-1">Qahramoningni tanla! 🦸‍♂️</h3>
+            <p class="text-center text-slate-500 text-sm font-semibold mb-4">Ismingni yoz va o‘zingga yoqqan avatarni bos</p>
+
+            <div class="mb-4">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Isming nima?</label>
+                <input type="text" id="player-name-input" maxlength="16" placeholder="Masalan: Jasur" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-bold text-lg text-slate-800">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Fanni tanlang</label>
+                        <select id="new-q-subject" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
+                            <option value="math">🧮 Matematika</option>
+                            <option value="logic">🧩 Mantiq va Jumboqlar</option>
+                            <option value="nature">🪐 Tabiat va Koinot</option>
+                            <option value="english">🇬🇧 Ingliz tili</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Qiyinlik darajasi</label>
+                        <select id="new-q-diff" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
+                            <option value="medium">⚡ O‘rta</option>
+                            <option value="hard">🔥 Qiyin</option>
+                            <option value="expert">👑 Ekspert / Boss</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Savol matni</label>
+                        <input type="text" id="new-q-text" required placeholder="Masalan: 4x - 7 = 21 bo‘lsa, x nechaga teng?" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-semibold focus:border-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Formula / Emoji</label>
+                        <input type="text" id="new-q-emoji" value="4x - 7 = 21" maxlength="16" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-center font-bold text-sm focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">1-variant</label>
+                        <input type="text" id="new-q-opt0" required placeholder="Variant A" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">2-variant</label>
+                        <input type="text" id="new-q-opt1" required placeholder="Variant B" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">3-variant</label>
+                        <input type="text" id="new-q-opt2" required placeholder="Variant C" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">4-variant</label>
+                        <input type="text" id="new-q-opt3" required placeholder="Variant D" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-semibold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-emerald-600 mb-1">Qaysi variant to‘g‘ri?</label>
+                        <select id="new-q-correct" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-300 bg-emerald-50 font-bold text-emerald-800">
+                            <option value="0">1-variant to‘g‘ri</option>
+                            <option value="1">2-variant to‘g‘ri</option>
+                            <option value="2">3-variant to‘g‘ri</option>
+                            <option value="3">4-variant to‘g‘ri</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-amber-600 mb-1">Aqlli maslahat (Hint)</label>
+                        <input type="text" id="new-q-hint" placeholder="Avval 21 ga 7 ni qo‘shing..." class="w-full px-3 py-2 rounded-xl border-2 border-amber-200 font-semibold text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-indigo-600 mb-1">Qadamma-qadam tushuntirish</label>
+                    <input type="text" id="new-q-explanation" required placeholder="1-qadam: 4x = 21 + 7 = 28. 2-qadam: x = 28 / 4 = 7." class="w-full px-3 py-2 rounded-xl border-2 border-indigo-200 font-semibold text-sm">
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeAddQuestionModal()" class="w-1/3 py-2.5 rounded-2xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">
+                        Bekor qilish
+                    </button>
+                    <button type="submit" class="btn-3d w-2/3 py-2.5 rounded-2xl font-display font-bold bg-emerald-500 hover:bg-emerald-600 text-white border-2 border-emerald-700 cursor-pointer">
+                        Savolni saqlash ✨
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BILDIRISHNOMA TOAST XABARI -->
+    <div id="toast-msg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base animate-pop">
+        Yangi savol qo‘shildi!
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. O'YIN HOLATI VA MA'LUMOTLAR BAZASI
+        // ==========================================
+        const state = {
+            playerName: "Jasur",
+            avatar: "🦁",
+            xp: 60,
+            stars: 12, // Maslahat (Hint) ishlatish uchun boshlang'ich yulduzchalar
+            streak: 3,
+            combo: 0,
+            difficulty: "medium", // medium | hard | expert
+            isBossMode: false,
+            bossLives: 3,
+            timerInterval: null,
+            timeLeft: 25,
+            hintUsedCurrent: false,
+            bossesDefeated: 0,
+            soundEnabled: true,
+            currentSubjectId: null,
+            activeQuestions: [],
+            currentQuestionIndex: 0,
+            sessionScore: 0,
+            sessionXP: 0,
+            answeredCurrent: false,
+            completedSubjects: {}
+        };
+
+        const difficultyConfig = {
+            medium: { label: "⚡ O‘rta", multiplier: 1, baseXP: 30, timer: 0 },
+            hard: { label: "🔥 Qiyin", multiplier: 1.5, baseXP: 45, timer: 30 },
+            expert: { label: "👑 Ekspert", multiplier: 2, baseXP: 60, timer: 25 }
+        };
+
+        const avatars = ["🦁", "🤖", "👩‍🚀", "🦊", "🐼", "🦄", "🐯", "🦖"];
+
+        // Murakkablashtirilgan 4 ta fan va Boss savollari
+        const subjectsData = [
+            {
+                id: "math",
+                title: "Matematika",
+                subtitle: "Tenglamalar, Foizlar va Geometriya",
+                icon: "🧮",
+                colorBg: "from-sky-400 to-blue-600",
+                borderCol: "border-sky-600",
+                badgeBg: "bg-sky-100 text-sky-700",
+                lessonTitle: "Tenglamalar va Foizlar Formulasi",
+                lessonText: "Tenglamada noma’lum sonni topish uchun amallarni teskari bajaring (3x + 5 = 20 → 3x = 15 → x = 5). Foiz topishda esa 25% = 1/4 qism, 50% = 1/2 qism ekanini esda tuting!",
+                questions: [
+                    {
+                        diff: "medium",
+                        visual: "3x + 5 = 20",
+                        text: "Tenglamani yeching: agar 3x + 5 = 20 bo‘lsa, x nechaga teng?",
+                        options: ["x = 4", "x = 5", "x = 6", "x = 15"],
+                        correct: 1,
+                        hint: "Avval 20 dan 5 ni ayiring, chiqqan natijani 3 ga bo‘ling.",
+                        explanation: "1-qadam: 3x = 20 - 5 = 15. 2-qadam: x = 15 ÷ 3 = 5. Tekshirish: 3×5 + 5 = 20."
+                    },
+                    {
+                        diff: "medium",
+                        visual: "📐 Perimetr: 48 sm",
+                        text: "To‘g‘ri to‘rtburchakning perimetri 48 sm, eni esa 9 sm. Uning yuzi (S) necha sm² ga teng?",
+                        options: ["135 sm²", "144 sm²", "108 sm²", "162 sm²"],
+                        correct: 0,
+                        hint: "Avval yarim perimetrni (48 ÷ 2 = 24) topib, undan enini (9) ayiring — bu bo‘yi bo‘ladi!",
+                        explanation: "1-qadam: Bo‘yi + Eni = 48 ÷ 2 = 24 sm. 2-qadam: Bo‘yi = 24 - 9 = 15 sm. 3-qadam: Yuzi S = 15 × 9 = 135 sm²."
+                    },
+                    {
+                        diff: "hard",
+                        visual: "🏷️ 120 000 so‘m (-25%)",
+                        text: "Narxi 120 000 so‘m bo‘lgan ryukzakka 25% chegirma e’lon qilindi. Yangi narxi qancha?",
+                        options: ["95 000 so‘m", "80 000 so‘m", "90 000 so‘m", "100 000 so‘m"],
+                        correct: 2,
+                        hint: "25% bu sonning to‘rtdan bir (1/4) qismi demakdir.",
+                        explanation: "1-qadam: 120 000 ning 25% qismi = 120 000 ÷ 4 = 30 000 so‘m chegirma. 2-qadam: 120 000 - 30 000 = 90 000 so‘m."
+                    },
+                    {
+                        diff: "hard",
+                        visual: "🔢 2, 6, 12, 20, 30, ?",
+                        text: "Murakkab ketma-ketlikni davom ettiring: 2, 6, 12, 20, 30, keyingi son qaysi?",
+                        options: ["38", "40", "42", "44"],
+                        correct: 2,
+                        hint: "Qo‘shni sonlar orasidagi farqqa qarang: +4, +6, +8, +10...",
+                        explanation: "Farq har safar 2 taga ortib boryapti: 2 (+4)→ 6 (+6)→ 12 (+8)→ 20 (+10)→ 30 (+12)→ 42."
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🍕 2/5 + 1/4 = ?",
+                        text: "Ali pitsaning 2/5 qismini, Vali esa 1/4 qismini yedi. Pitsaning qancha qismi ortib qoldi?",
+                        options: ["7/20", "13/20", "3/9", "9/20"],
+                        correct: 0,
+                        hint: "2/5 va 1/4 kasrlarni umumiy maxraj (20) ga keltirib qo‘shing, so‘ng 1 butundan ayiring.",
+                        explanation: "1-qadam: 2/5 = 8/20, 1/4 = 5/20. Jami yeyilgan qism: 8/20 + 5/20 = 13/20. 2-qadam: Qolgan qism: 20/20 - 13/20 = 7/20."
+                    }
+                ],
+                bossQuestions: [
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 4(x - 3) = 2x + 10",
+                        text: "Ajdaho qal’asi qulfi: 4(x - 3) = 2x + 10 tenglamada x nechaga teng?",
+                        options: ["x = 11", "x = 8", "x = 1", "x = 7"],
+                        correct: 0,
+                        hint: "Avval qavsni oching: 4x - 12 = 2x + 10.",
+                        explanation: "1-qadam: 4x - 12 = 2x + 10. 2-qadam: 4x - 2x = 10 + 12 → 2x = 22. 3-qadam: x = 11."
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 🚂 Tezlik va Vaqt",
+                        text: "Poyezd 72 km/soat tezlik bilan 25 daqiqada necha kilometr masofani bosib o‘tadi?",
+                        options: ["25 km", "30 km", "36 km", "28 km"],
+                        correct: 1,
+                        hint: "72 km/soat tezlik — bu 60 daqiqada 72 km, ya’ni 1 daqiqada 1.2 km demakdir!",
+                        explanation: "1-qadam: 1 daqiqadagi tezlik = 72 ÷ 60 = 1.2 km/daq. 2-qadam: 25 daqiqada = 1.2 × 25 = 30 km."
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 🧊 Kub hajmi 64 sm³",
+                        text: "Hajmi 64 sm³ bo‘lgan kubning barcha qirralari uzunligi yig‘indisi necha santimetr?",
+                        options: ["32 sm", "48 sm", "64 sm", "36 sm"],
+                        correct: 1,
+                        hint: "Kubning 12 ta teng qirrasi bor. Qaysi sonning kubi (a×a×a) 64 ga teng?",
+                        explanation: "1-qadam: 4 × 4 × 4 = 64, demak bitta qirra a = 4 sm. 2-qadam: Kubda 12 ta qirra bor: 12 × 4 = 48 sm."
+                    }
+                ]
+            },
+            {
+                id: "logic",
+                title: "Mantiq va Jumboqlar",
+                subtitle: "Deduksiya, Shaxmat va Strategiya",
+                icon: "🧩",
+                colorBg: "from-amber-400 to-orange-600",
+                borderCol: "border-orange-600",
+                badgeBg: "bg-amber-100 text-amber-800",
+                lessonTitle: "Deduksiya va Shaxmat Mantiqi",
+                lessonText: "Murakkab jumboqlarda inkor qilish usulidan foydalaning: imkonsiz variantlarni chiqarib tashlasangiz, yagona to‘g‘ri javob o‘zi qoladi!",
+                questions: [
+                    {
+                        diff: "medium",
+                        visual: "♟️ Shaxmat Taxtasi",
+                        text: "Bo‘sh shaxmat taxtasining markazida (d4 katagida) turgan Ot (Knight) ko‘pi bilan nechta katakka sakray oladi?",
+                        options: ["4 ta", "6 ta", "8 ta", "12 ta"],
+                        correct: 2,
+                        hint: "Ot «L» (G) shaklida 4 tomonga 2 tadan yo‘nalishda yuradi.",
+                        explanation: "Markazda turgan Ot 4 ta asosiy yo‘nalishning har birida 2 tadan (chap va o‘ng) katakka tusha oladi: 4 × 2 = 8 ta katak."
+                    },
+                    {
+                        diff: "medium",
+                        visual: "🕯️ 7 ta sham",
+                        text: "Xonada 7 ta sham yonib turgan edi. Shamol esib 2 tasini o‘chirdi, keyin yana 1 tasi o‘chdi. Ertalabgacha nechta sham qoldi?",
+                        options: ["4 ta", "7 ta", "3 ta", "0 ta"],
+                        correct: 2,
+                        hint: "Yonishda davom etgan shamlar nima bo‘ladi?",
+                        explanation: "Yonib turgan 4 ta sham oxirigacha erib tugaydi! O‘chib qolgan 2 + 1 = 3 ta sham esa butunligicha qoladi."
+                    },
+                    {
+                        diff: "hard",
+                        visual: "🏃‍♂️🏃‍♂️🏃‍♂️ Musobaqa",
+                        text: "Yugurish musobaqasida siz 2-o‘rinda ketayotgan sportchini quvib o‘tdingiz. Hozir nechanchi o‘rindasiz?",
+                        options: ["1-o‘rinda", "2-o‘rinda", "3-o‘rinda", "Oxirgi o‘rinda"],
+                        correct: 1,
+                        hint: "Siz 1-o‘rindagini emas, balki 2-o‘rindagini ortda qoldirdingiz!",
+                        explanation: "2-o‘rindagi sportchini quvib o‘tsangiz, uning o‘rnini egallaysiz — ya’ni 2-o‘ringa chiqasiz (1-o‘rin hali oldinda)."
+                    },
+                    {
+                        diff: "hard",
+                        visual: "🔐 Kod: 3 - 7 - 15 - 31 - ?",
+                        text: "Seyf kodini oching: 3, 7, 15, 31, keyingi raqam qaysi?",
+                        options: ["47", "62", "63", "55"],
+                        correct: 2,
+                        hint: "Har bir sonni 2 ga ko‘paytirib, 1 ni qo‘shib ko‘ring.",
+                        explanation: "Qonuniyat: (n × 2) + 1. Tekshirish: 3×2+1=7, 7×2+1=15, 15×2+1=31, 31×2+1 = 63."
+                    },
+                    {
+                        diff: "expert",
+                        visual: "⚖️ 9 ta oltin tanga",
+                        text: "9 ta bir xil ko‘rinishdagi tangadan 1 tasi soxta (biroz yengil). Pallali tarozida kamida necha marta tortib uni aniq topish mumkin?",
+                        options: ["4 marta", "3 marta", "2 marta", "1 marta"],
+                        correct: 2,
+                        hint: "Tangalarni 3 tadan 3 guruhga bo‘lib tortishni o‘ylab ko‘ring!",
+                        explanation: "1-tortish: 3 ta va 3 ta tangani qo‘yamiz (qaysi guruhda soxta tanga borligi aniq bo‘ladi). 2-tortish: o‘sha 3 tadan 1 ta va 1 tani tortamiz — soxta tanga 2 urinishda topiladi!"
+                    }
+                ],
+                bossQuestions: [
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 🤥 Rostgo‘y va Yolg‘onchi",
+                        text: "Ikki eshik bor: biri xazinaga, biri jarlikka olib boradi. Qo‘riqchining biri doim rost, ikkinchisi doim yolg‘on gapiradi. Bitta savol bilan xazina eshigini qanday topasiz?",
+                        options: [
+                            "«Sen rostgo‘ymisan?» deb so‘rayman",
+                            "«Sheriging qaysi eshikni xazina deydi?» deb so‘rab, aksini tanlayman",
+                            "«Bu eshik xazinami?» deb so‘rayman",
+                            "Ikkalasidan yoshini so‘rayman"
+                        ],
+                        correct: 1,
+                        hint: "Rostgo‘y ham, yolg‘onchi ham bu savolga noto‘g‘ri eshikni ko‘rsatadi!",
+                        explanation: "Rostgo‘y sherigining yolg‘onini aytib jarlikni ko‘rsatadi; yolg‘onchi ham rostgo‘yning javobini buzib jarlikni ko‘rsatadi. Shuning uchun ko‘rsatilgan eshikning aksini tanlash 100% xazinaga olib boradi!"
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 🪷 Nilufar guli",
+                        text: "Ko‘ldagi nilufar guli har kuni 2 barobar kattalashadi. Agar u ko‘lni 20 kunda to‘liq qoplasa, nechanchi kuni ko‘lning yarmini qoplagan edi?",
+                        options: ["10-kuni", "15-kuni", "19-kuni", "18-kuni"],
+                        correct: 2,
+                        hint: "20-kuni to‘liq bo‘lsa, undan bir kun oldin qancha bo‘lgan?",
+                        explanation: "Har kuni 2 barobar o‘sgani uchun, 20-kuni to‘liq (100%) bo‘lishidan 1 kun oldin — ya’ni 19-kuni ko‘lning yarmini (50%) qoplagan!"
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 💧 5L va 3L idishlar",
+                        text: "Sizda faqat 5 litrlik va 3 litrlik idishlar bor, daryodan suv cheksiz. Qanday qilib aniq 4 litr suv o‘lchab olasiz?",
+                        options: [
+                            "Ikkalasini yarim-yarim to‘ldiraman",
+                            "5L ni to‘ldirib 3L ga quyaman (2L qoladi), 3L ni to‘kib 2L ni unga quyaman, 5L ni yana to‘ldirib 3L ga 1L quyaman",
+                            "3L ni ikki marta 5L ga quyaman",
+                            "Buning iloji yo‘q"
+                        ],
+                        correct: 1,
+                        hint: "5 litrdan 3 litrni ayirsangiz 2 litr qoladi. Keyin 3 litrlik idishda 1 litr bo‘sh joy qoladi!",
+                        explanation: "5L → 3L ga quyilganda 2L qoladi. O‘sha 2L ni bo‘sh 3L idishga solsak, unda 1L joy qoladi. To‘la 5L idishdan shu 1L joyni to‘ldirsak, 5L idishda aniq 4 litr suv qoladi!"
+                    }
+                ]
+            },
+            {
+                id: "nature",
+                title: "Tabiat va Koinot",
+                subtitle: "Astrofizika, Biologiya va Kimyo",
+                icon: "🪐",
+                colorBg: "from-emerald-400 to-teal-600",
+                borderCol: "border-teal-700",
+                badgeBg: "bg-emerald-100 text-emerald-800",
+                lessonTitle: "Koinot va Tabiat Qonunlari",
+                lessonText: "Yorug‘lik soniyasiga 300 000 km tezlikda uchadi! O‘simliklar esa quyosh nuri yordamida karbonat angidridni kislorodga aylantiradi — bu jarayon fotosintez deyiladi.",
+                questions: [
+                    {
+                        diff: "medium",
+                        visual: "☀️ 🌍 ⏱️",
+                        text: "Quyoshdan chiqqan yorug‘lik nuri Yer sayyorasiga taxminan qancha vaqtda yetib keladi?",
+                        options: ["8 soniyada", "8 daqiqada", "8 soatda", "1 kunda"],
+                        correct: 1,
+                        hint: "Yer va Quyosh orasidagi masofa 150 million km, yorug‘lik tezligi esa 300 000 km/s.",
+                        explanation: "150 000 000 km ÷ 300 000 km/s = 500 soniya, bu esa taxminan 8 daqiqa 20 soniyaga teng."
+                    },
+                    {
+                        diff: "medium",
+                        visual: "🌿 ☀️ 💨",
+                        text: "O‘simliklar quyosh nuri ta’sirida karbonat angidrid va suvdan ozuqa hamda kislorod hosil qilish jarayoni nima deb ataladi?",
+                        options: ["Bug‘lanish", "Fotosintez", "Diffuziya", "Nafas olish"],
+                        correct: 1,
+                        hint: "Yunoncha «foto» — yorug‘lik, «sintez» — birlashtirish degan ma’noni bildiradi.",
+                        explanation: "Fotosintez jarayonida yashil barglardagi xlorofill quyosh energiyasini yutib, atmosferaga kislorod chiqaradi."
+                    },
+                    {
+                        diff: "hard",
+                        visual: "🌋 Venera vs Merkuriy",
+                        text: "Quyoshga eng yaqin sayyora Merkuriy bo‘lsa-da, nega eng issiq sayyora Venera (+465°C) hisoblanadi?",
+                        options: [
+                            "Venerada vulqonlar ko‘p",
+                            "Qalin karbonat angidrid atmosferasi issiqxona effektini hosil qiladi",
+                            "Venera Quyoshga yaqinroq",
+                            "Venerada okeanlar qaynaydi"
+                        ],
+                        correct: 1,
+                        hint: "Venera ustini qoplagan bulutlar issiqlikni koinotga chiqarmay ushlab qoladi.",
+                        explanation: "Merkuriyda atmosfera deyarli yo‘q, Veneraning 96% karbonat angidriddan iborat qalin atmosferasi esa quyosh issiqligini qopqon kabi ushlab qoladi."
+                    },
+                    {
+                        diff: "hard",
+                        visual: "🧊 ➡️ 💨 Sublimatsiya",
+                        text: "Moddaning suyuq holatga o‘tmasdan, to‘g‘ridan-to‘g‘ri qattiq holatdan gaz holatiga o‘tishi (masalan, quruq muz) nima deyiladi?",
+                        options: ["Kondensatsiya", "Sublimatsiya", "Kristallanish", "Erish"],
+                        correct: 1,
+                        hint: "Quruq muz (qattiq CO₂) erib suv bo‘lmaydi, darhol tutunga aylanadi.",
+                        explanation: "Sublimatsiya — qattiq moddaning suyuqlik bosqichini chetlab o‘tib gazga aylanish jarayonidir."
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🌕 Jupitering yo‘ldoshi",
+                        text: "Quyosh sistemasidagi eng katta tabiiy yo‘ldosh (hatto Merkuriy sayyorasidan ham yirik) qaysi?",
+                        options: ["Oy (Yer)", "Titan (Saturn)", "Ganimed (Yupiter)", "Fobos (Mars)"],
+                        correct: 2,
+                        hint: "U Yupiter sayyorasi atrofida aylanadi va o‘z magnit maydoniga ega.",
+                        explanation: "Yupiterning Ganimed yo‘ldoshi diametri 5268 km bo‘lib, Quyosh sistemasidagi eng yirik yo‘ldoshdir."
+                    }
+                ],
+                bossQuestions: [
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: ⚖️ Oydagi og‘irlik",
+                        text: "Oyda tortishish kuchi Yerdagidan 6 marta kuchsiz. Yerdagi massasi 60 kg bo‘lgan kosmonavtning Oydagi massasi necha kilogramm bo‘ladi?",
+                        options: ["10 kg", "60 kg", "360 kg", "6 kg"],
+                        correct: 1,
+                        hint: "Diqqat! Og‘irlik (Nyuton) o‘zgaradi, lekin jismning massasi (kg) koinotning har qayerida o‘zgarmaydi!",
+                        explanation: "Bu fizikadagi mashhur tuzoq savol: tortishish kuchi og‘irlikni (600 N dan 100 N ga) kamaytiradi, ammo kosmonavt tanasidagi modda miqdori — massa 60 kg ligicha qoladi!"
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 🧬 DNK tuzilishi",
+                        text: "Barcha tirik organizmlarning irsiy axborotini saqlovchi qo‘sh spiral shaklidagi molekula nima deb ataladi?",
+                        options: ["ATF", "DNK", "Gemoglobin", "Xlorofill"],
+                        correct: 1,
+                        hint: "Dezoksiribonuklein kislota qisqartmasi.",
+                        explanation: "DNK (dezoksiribonuklein kislota) tirik organizmlarning barcha genetik belgilarini saqlaydi va nasldan-naslga o‘tkazadi."
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 🌌 Yorug‘lik yili",
+                        text: "Astronomiyada «Yorug‘lik yili» nimani o‘lchaydigan birlik hisoblanadi?",
+                        options: ["Vaqtni", "Masofani", "Yorqinlikni", "Sayyora yoshini"],
+                        correct: 1,
+                        hint: "Yorug‘lik bir yil ichida bosib o‘tadigan yo‘l uzunligi.",
+                        explanation: "Yorug‘lik yili — vaqt emas, balki masofa birligi! U yorug‘lik nurining vakuumda 1 yil davomida bosib o‘tadigan masofasiga (taxminan 9.46 trillion km) teng."
+                    }
+                ]
+            },
+            {
+                id: "english",
+                title: "Ingliz tili",
+                subtitle: "Grammatika, Idiomalar va Zamonlar",
+                icon: "🇬🇧",
+                colorBg: "from-rose-400 to-pink-600",
+                borderCol: "border-pink-700",
+                badgeBg: "bg-rose-100 text-rose-800",
+                lessonTitle: "Zamonlar va Iboralar (Idioms)",
+                lessonText: "«If» shart gaplarida kelajak ma’nosi bo‘lsa ham Present Simple ishlatiladi (If it rains, I will stay home). Idiomalar esa so‘zma-so‘z emas, ko‘chma ma’noda tarjima qilinadi!",
+                questions: [
+                    {
+                        diff: "medium",
+                        visual: "🌧️ If it ___ tomorrow...",
+                        text: "To‘g‘ri grammatik shaklni tanlang: «If it ___ tomorrow, we will cancel the picnic.»",
+                        options: ["will rain", "rains", "rained", "raining"],
+                        correct: 1,
+                        hint: "First Conditional (1-tur shart ergash gap): If + Present Simple, will + V1.",
+                        explanation: "Ingliz tilida «If» dan keyin kelasi zamon (will) ishlatilmaydi, uning o‘rniga Present Simple (rains) qo‘llaniladi."
+                    },
+                    {
+                        diff: "medium",
+                        visual: "🍰 A piece of cake!",
+                        text: "«The math exam was a piece of cake!» — bu ibora (idiom) nimani anglatadi?",
+                        options: [
+                            "Imtihon juda oson bo‘ldi",
+                            "Imtihonda tort tarqatishdi",
+                            "Imtihon juda qiyin bo‘ldi",
+                            "Imtihon bekor qilindi"
+                        ],
+                        correct: 0,
+                        hint: "Tort bo‘lagini yeyish qanchalik oson bo‘lsa, ish ham shunchalik yengil!",
+                        explanation: "«A piece of cake» — ingliz tilida «xamirdan qil sug‘urgandek oson» degan ma’noni bildiruvchi mashhur idioma."
+                    },
+                    {
+                        diff: "hard",
+                        visual: "✍️ Noto‘g‘ri fe’l (Irregular Verb)",
+                        text: "«Write» (yozmoq) fe’lining Past Simple (V2) va Past Participle (V3) shakllari qaysi?",
+                        options: [
+                            "writed - writed",
+                            "wrote - written",
+                            "written - wrote",
+                            "wrote - writed"
+                        ],
+                        correct: 1,
+                        hint: "Write — noto‘g‘ri fe’l (irregular verb), oxiriga -ed qo‘shilmaydi.",
+                        explanation: "To‘g‘ri tuslanishi: Write (V1) → Wrote (V2) → Written (V3)."
+                    },
+                    {
+                        diff: "hard",
+                        visual: "🔍 Sinonim toping: «Enormous»",
+                        text: "«Enormous» so‘ziga ma’nodosh (sinonim) bo‘lgan so‘zni toping:",
+                        options: ["Tiny", "Gigantic", "Fragile", "Rapid"],
+                        correct: 1,
+                        hint: "Enormous — «ulkan, bahaybat» degan ma’noni bildiradi.",
+                        explanation: "Enormous = Gigantic / Huge (ulkan). Tiny — mitti, Fragile — mo‘rt, Rapid — tez."
+                    },
+                    {
+                        diff: "expert",
+                        visual: "⏳ Present Perfect",
+                        text: "Bo‘sh joyni to‘ldiring: «She ___ in Tashkent since 2019.»",
+                        options: ["lives", "lived", "has lived", "is living"],
+                        correct: 2,
+                        hint: "Gapda «since 2019» (2019-yildan beri) ko‘rsatkichi bor — harakat o‘tmishda boshlanib, hozir ham davom etmoqda.",
+                        explanation: "«Since» va «for» bilan o‘tmishda boshlanib hozirgacha davom etayotgan holatlar uchun Present Perfect (has/have + V3) ishlatiladi: has lived."
+                    }
+                ],
+                bossQuestions: [
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 🐺 Cry wolf",
+                        text: "«Don’t cry wolf when there is no real danger!» iborasining ma’nosi nima?",
+                        options: [
+                            "Bo‘rilardan qo‘rqib yig‘lamang",
+                            "Yolg‘ondan vahima ko‘tarib yordam chaqirmang",
+                            "O‘rmonga yolg‘iz bormang",
+                            "Hayvonlarni himoya qiling"
+                        ],
+                        correct: 1,
+                        hint: "Mashhur cho‘pon bola va bo‘ri haqidagi masalni eslang!",
+                        explanation: "«Cry wolf» — yolg‘ondan xavf bor deb odamlarni aldash (natijada rostakam xavf kelganda hech kim ishonmay qo‘yadi)."
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 🔄 Passive Voice",
+                        text: "Gapni majhul nisbatga (Passive Voice) o‘tkazing: «Alexander Fleming discovered penicillin.»",
+                        options: [
+                            "Penicillin was discovered by Alexander Fleming.",
+                            "Penicillin is discovered by Alexander Fleming.",
+                            "Penicillin were discovered by Alexander Fleming.",
+                            "Penicillin discovered Alexander Fleming."
+                        ],
+                        correct: 0,
+                        hint: "Harakat o‘tgan zamonda (discovered) sodir bo‘lgan va penicillin birlikda.",
+                        explanation: "Past Simple Passive formulasi: was/were + V3. Penicillin birlikda bo‘lgani uchun «was discovered» ishlatiladi."
+                    },
+                    {
+                        diff: "expert",
+                        visual: "🐉 BOSS: 🧠 Second Conditional",
+                        text: "To‘g‘ri variantni tanlang: «If I ___ a bird, I would fly around the world.»",
+                        options: ["am", "was", "were", "will be"],
+                        correct: 2,
+                        hint: "Hozirgi zamondagi noreal orzu (Second Conditional) uchun barcha shaxslarda «were» afzal ko‘riladi.",
+                        explanation: "Second Conditional (noreal shart gap) qoidasiga ko‘ra: If + I/he/she/it + were, ... would + V1."
+                    }
+                ]
+            }
+        ];
+
+        // Yutuq nishonlari ro'yxati
+        const badgesList = [
+            { id: "first_step", icon: "🌟", title: "Ilk Qadam", desc: "Kamida 60 XP to‘plading", check: () => state.xp >= 60 },
+            { id: "smart_kid", icon: "🧠", title: "Zukko Bilimdon", desc: "180 XP marra zabt etildi", check: () => state.xp >= 180 },
+            { id: "combo_king", icon: "⚡", title: "Combo Ustasi", desc: "Ketma-ket 3 ta to‘g‘ri javob (3x Combo)", check: () => state.combo >= 3 || state.xp >= 250 },
+            { id: "boss_slayer", icon: "🐉", title: "Ajdaho Yenguvchi", desc: "Kamida 1 ta Boss Sinovini yengding", check: () => state.bossesDefeated >= 1 },
+            { id: "streak_master", icon: "🔥", title: "Olovli Ishtiyoq", desc: "3 kun ketma-ket dars qilding", check: () => state.streak >= 3 },
+            { id: "super_genius", icon: "👑", title: "Afsonaviy Akademik", desc: "500 XP dan ko‘p ball yig‘ding", check: () => state.xp >= 500 }
+        ];
+
+        // Do'stona raqiblar (Reyting jadvali uchun)
+        const botPlayers = [
+            { name: "Madina", avatar: "🦄", xp: 340 },
+            { name: "Amirxon", avatar: "🤖", xp: 240 },
+            { name: "Zuhra", avatar: "🦊", xp: 150 },
+            { name: "Sardor", avatar: "🦖", xp: 90 }
+        ];
+
+        // ==========================================
+        // 2. TOVUSH EFFEKTLARI (TONE.JS)
+        // ==========================================
+        function playSound(type) {
+            if (!state.soundEnabled || typeof Tone === "undefined") return;
+            try {
+                if (Tone.context.state !== "running") {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth({
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
+                }).toDestination();
+
+                const now = Tone.now();
+                if (type === "correct") {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.16);
+                } else if (type === "wrong") {
+                    synth.triggerAttackRelease("E3", "8n", now);
+                    synth.triggerAttackRelease("C3", "8n", now + 0.12);
+                } else if (type === "win") {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                } else if (type === "hint") {
+                    synth.triggerAttackRelease("B4", "16n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.09);
+                } else if (type === "click") {
+                    synth.triggerAttackRelease("A4", "32n", now);
+                }
+            } catch (e) {
+                // Audio bloklangan bo'lsa jim davom etadi
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById("sound-btn").textContent = state.soundEnabled ? "🔊" : "🔇";
+            if (state.soundEnabled) playSound("click");
+        }
+
+        // ==========================================
+        // 3. KONFETTI ANIMATSIYASI
+        // ==========================================
+        function launchConfetti() {
+            const colors = ["#FACC15", "#34D399", "#38BDF8", "#FB7185", "#A78BFA", "#FB923C"];
+            for (let i = 0; i < 36; i++) {
+                const piece = document.createElement("div");
+                piece.className = "confetti-piece";
+                piece.style.left = Math.random() * 100 + "vw";
+                piece.style.top = "-10px";
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (1.2 + Math.random() * 1) + "s";
+                piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 2200);
+            }
+        }
+
+        // ==========================================
+        // 4. UI, DARAJA VA QIYINLIK SOZLAMALARI
+        // ==========================================
+        function setDifficulty(level) {
+            playSound("click");
+            state.difficulty = level;
+            ["medium", "hard", "expert"].forEach(d => {
+                const btn = document.getElementById(`diff-btn-${d}`);
+                if (d === level) {
+                    btn.className = "px-3.5 py-1.5 rounded-xl font-display font-bold text-sm bg-amber-400 text-slate-900 shadow transition cursor-pointer";
+                } else {
+                    btn.className = "px-3.5 py-1.5 rounded-xl font-display font-bold text-sm bg-white/15 hover:bg-white/25 text-white transition cursor-pointer";
+                }
+            });
+            renderSubjects();
+        }
+
+        function getLevelInfo(xp) {
+            if (xp < 150) {
+                return { level: 1, title: "Zukko Tadqiqotchi", min: 0, max: 150 };
+            } else if (xp < 320) {
+                return { level: 2, title: "Bilimlar Ritsari", min: 150, max: 320 };
+            } else if (xp < 550) {
+                return { level: 3, title: "Super Akademik", min: 320, max: 550 };
+            } else {
+                return { level: 4, title: "Koinot Grossmeysteri", min: 550, max: 800 };
+            }
+        }
+
+        function updateHeaderUI() {
+            document.getElementById("current-avatar").textContent = state.avatar;
+            document.getElementById("player-name-display").textContent = state.playerName;
+            document.getElementById("xp-count").textContent = `${state.xp} XP`;
+            document.getElementById("star-count").textContent = state.stars;
+            document.getElementById("streak-count").textContent = state.streak;
+
+            const lvl = getLevelInfo(state.xp);
+            document.getElementById("level-badge").textContent = `${lvl.level}-Daraja: ${lvl.title}`;
+
+            const progressInLevel = state.xp - lvl.min;
+            const levelSpan = lvl.max - lvl.min;
+            const percent = Math.min(100, Math.round((progressInLevel / levelSpan) * 100));
+
+            document.getElementById("xp-fraction").textContent = `${state.xp} / ${lvl.max} XP`;
+            document.getElementById("xp-progress-bar").style.width = `${percent}%`;
+        }
+
+        // ==========================================
+        // 5. FANLAR KARTOCHKALARINI CHIZISH
+        // ==========================================
+        function renderSubjects() {
+            const grid = document.getElementById("subjects-grid");
+            grid.innerHTML = "";
+            const diffInfo = difficultyConfig[state.difficulty];
+
+            subjectsData.forEach((subj) => {
+                const doneCount = state.completedSubjects[subj.id] || 0;
+                const bossWon = state.completedSubjects[`${subj.id}_boss`] || false;
+
+                const card = document.createElement("div");
+                card.className = `bg-white rounded-3xl p-5 border-4 ${subj.borderCol} shadow-md flex flex-col justify-between relative overflow-hidden`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${subj.colorBg} flex items-center justify-center text-3xl shadow-md">
+                                ${subj.icon}
+                            </div>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${subj.badgeBg}">
+                                ${diffInfo.label}
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800">${subj.title}</h3>
+                        <p class="text-slate-500 font-semibold text-xs sm:text-sm mt-1">${subj.subtitle}</p>
+                        <div class="mt-3 text-xs font-bold text-slate-500">
+                            ${doneCount > 0 ? `✅ ${doneCount} marta yakunlangan` : `📚 ${subj.questions.length} ta bosqichli savol`}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t-2 border-slate-100 space-y-2">
+                        <button onclick="startSubject('${subj.id}', false)" class="btn-3d w-full py-2.5 rounded-xl font-display font-bold text-sm bg-slate-900 hover:bg-indigo-600 text-white transition cursor-pointer">
+                            Mashqni Boshlash (+${diffInfo.baseXP} XP) ▶
+                        </button>
+                        <button onclick="startSubject('${subj.id}', true)" class="btn-3d w-full py-2 rounded-xl font-display font-bold text-xs ${bossWon ? 'bg-emerald-100 text-emerald-800 border border-emerald-400' : 'bg-gradient-to-r from-rose-500 to-orange-500 text-white'} transition cursor-pointer">
+                            ${bossWon ? '🏆 Boss Yengilgan! Qayta sinash' : '🐉 Boss Sinovi (Taymer + 3 Jon)'}
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 6. VIKTORINA, TAYMER VA BOSS MANTIQI
+        // ==========================================
+        function clearQuestionTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        function exitQuizToWorlds() {
+            clearQuestionTimer();
+            switchTab("worlds");
+        }
+
+        function startSubject(subjectId, isBoss = false) {
+            playSound("click");
+            clearQuestionTimer();
+
+            state.currentSubjectId = subjectId;
+            state.isBossMode = isBoss;
+            state.currentQuestionIndex = 0;
+            state.sessionScore = 0;
+            state.sessionXP = 0;
+            state.combo = 0;
+            state.bossLives = 3;
+
+            const subj = subjectsData.find(s => s.id === subjectId);
+
+            if (isBoss) {
+                state.activeQuestions = [...subj.bossQuestions];
+                document.getElementById("quiz-subject-pill").className = "px-4 py-1.5 rounded-full font-display font-bold text-white bg-gradient-to-r from-rose-600 to-orange-500 shadow-sm";
+                document.getElementById("quiz-subject-pill").textContent = `🐉 BOSS SINOVI: ${subj.title}`;
+                document.getElementById("mini-lesson-box").classList.add("hidden");
+                document.getElementById("boss-lives-box").classList.remove("hidden");
+                updateBossLivesUI();
+            } else {
+                // Tanlangan qiyinlik darajasiga mos savollarni saralash (yoki hammasini tartib bilan berish)
+                let filtered = subj.questions.filter(q => {
+                    if (state.difficulty === "medium") return true;
+                    if (state.difficulty === "hard") return q.diff === "hard" || q.diff === "expert";
+                    return q.diff === "expert" || q.diff === "hard";
+                });
+                if (filtered.length < 3) filtered = [...subj.questions];
+                state.activeQuestions = filtered;
+
+                document.getElementById("quiz-subject-pill").className = "px-4 py-1.5 rounded-full font-display font-bold text-white bg-sky-500 shadow-sm";
+                document.getElementById("quiz-subject-pill").textContent = `${subj.icon} ${subj.title}`;
+                document.getElementById("mini-lesson-box").classList.remove("hidden");
+                document.getElementById("boss-lives-box").classList.add("hidden");
+                document.getElementById("lesson-emoji").textContent = subj.icon;
+                document.getElementById("lesson-title").textContent = subj.lessonTitle;
+                document.getElementById("lesson-text").textContent = subj.lessonText;
+            }
+
+            updateComboUI();
+            document.getElementById("quiz-card").classList.remove("hidden");
+            document.getElementById("quiz-summary").classList.add("hidden");
+
+            switchTab("quiz");
+            renderQuestion();
+        }
+
+        function updateBossLivesUI() {
+            const hearts = "❤️ ".repeat(state.bossLives) + "🖤 ".repeat(Math.max(0, 3 - state.bossLives));
+            document.getElementById("boss-lives-box").textContent = hearts.trim();
+        }
+
+        function updateComboUI() {
+            const comboBadge = document.getElementById("combo-badge");
+            if (state.combo >= 2) {
+                const mult = state.combo >= 3 ? "3x" : "2x";
+                comboBadge.textContent = `🔥 ${mult} COMBO! (${state.combo} ketma-ket)`;
+                comboBadge.classList.remove("hidden");
+            } else {
+                comboBadge.classList.add("hidden");
+            }
+        }
+
+        function getQuestionRewardXP() {
+            const base = state.isBossMode ? 80 : difficultyConfig[state.difficulty].baseXP;
+            const comboMult = state.combo >= 3 ? 2 : (state.combo === 2 ? 1.5 : 1);
+            return Math.round(base * comboMult);
+        }
+
+        function startQuestionTimer() {
+            clearQuestionTimer();
+            const timerPill = document.getElementById("timer-pill");
+            const timerText = document.getElementById("timer-seconds");
+
+            const secondsLimit = state.isBossMode ? 25 : difficultyConfig[state.difficulty].timer;
+            if (!secondsLimit || secondsLimit <= 0) {
+                timerPill.classList.add("hidden");
+                return;
+            }
+
+            state.timeLeft = secondsLimit;
+            timerText.textContent = `${state.timeLeft}s`;
+            timerPill.classList.remove("hidden", "animate-wiggle");
+
+            state.timerInterval = setInterval(() => {
+                state.timeLeft -= 1;
+                timerText.textContent = `${state.timeLeft}s`;
+
+                if (state.timeLeft <= 7) {
+                    timerPill.classList.add("animate-wiggle");
+                }
+
+                if (state.timeLeft <= 0) {
+                    clearQuestionTimer();
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function handleTimeOut() {
+            if (state.answeredCurrent) return;
+            checkAnswer(-1, true);
+        }
+
+        function renderQuestion() {
+            const q = state.activeQuestions[state.currentQuestionIndex];
+            state.answeredCurrent = false;
+            state.hintUsedCurrent = false;
+
+            const total = state.activeQuestions.length;
+            const currentNum = state.currentQuestionIndex + 1;
+            document.getElementById("question-counter").textContent = `Savol ${currentNum} / ${total}`;
+            document.getElementById("quiz-progress-bar").style.width = `${(currentNum / total) * 100}%`;
+
+            const diffLabels = { medium: "⚡ O‘rta", hard: "🔥 Qiyin", expert: "👑 Ekspert" };
+            document.getElementById("question-diff-tag").textContent = state.isBossMode ? "🐉 BOSS" : (diffLabels[q.diff] || "⚡ O‘rta");
+            document.getElementById("question-xp-tag").textContent = `+${getQuestionRewardXP()} XP`;
+
+            document.getElementById("question-visual").textContent = q.visual;
+            document.getElementById("question-text").textContent = q.text;
+
+            // Hint holatini tiklash
+            document.getElementById("hint-box").classList.add("hidden");
+            const hintBtn = document.getElementById("hint-btn");
+            hintBtn.disabled = false;
+            hintBtn.classList.remove("opacity-50");
+
+            const feedbackBox = document.getElementById("feedback-box");
+            feedbackBox.classList.add("hidden");
+
+            const optionsGrid = document.getElementById("options-grid");
+            optionsGrid.innerHTML = "";
+
+            const optionColors = [
+                "bg-sky-50 hover:bg-sky-100 border-sky-300 text-sky-900",
+                "bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900",
+                "bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-900",
+                "bg-purple-50 hover:bg-purple-100 border-purple-300 text-purple-900"
+            ];
+
+            const letters = ["A", "B", "C", "D"];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.id = `opt-btn-${idx}`;
+                btn.onclick = () => checkAnswer(idx, false);
+                btn.className = `btn-3d p-4 sm:p-5 rounded-2xl border-3 font-bold text-base sm:text-lg flex items-center gap-3 text-left cursor-pointer ${optionColors[idx % 4]}`;
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center font-display font-bold text-base shrink-0">
+                        ${letters[idx]}
+                    </span>
+                    <span>${opt}</span>
+                `;
+                optionsGrid.appendChild(btn);
+            });
+
+            startQuestionTimer();
+        }
+
+        function useSmartHint() {
+            if (state.answeredCurrent || state.hintUsedCurrent) return;
+            if (state.stars < 5) {
+                showToast("Maslahat uchun kamida 5 ⭐ yulduzcha kerak!");
+                playSound("wrong");
+                return;
+            }
+
+            playSound("hint");
+            state.stars -= 5;
+            state.hintUsedCurrent = true;
+            updateHeaderUI();
+
+            const q = state.activeQuestions[state.currentQuestionIndex];
+            document.getElementById("hint-text").textContent = q.hint || "Shartlarni diqqat bilan qismlarga bo‘lib tahlil qiling.";
+            document.getElementById("hint-box").classList.remove("hidden");
+
+            const hintBtn = document.getElementById("hint-btn");
+            hintBtn.disabled = true;
+            hintBtn.classList.add("opacity-50");
+        }
+
+        function checkAnswer(selectedIndex, isTimeout = false) {
+            if (state.answeredCurrent) return;
+            state.answeredCurrent = true;
+            clearQuestionTimer();
+
+            const q = state.activeQuestions[state.currentQuestionIndex];
+            const isCorrect = !isTimeout && selectedIndex === q.correct;
+
+            const feedbackBox = document.getElementById("feedback-box");
+            const feedbackTitle = document.getElementById("feedback-title");
+            const feedbackDesc = document.getElementById("feedback-desc");
+            const nextBtn = document.getElementById("next-question-btn");
+
+            // Tugmalarni ranglash
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                btn.classList.remove("hover:bg-sky-100", "hover:bg-amber-100", "hover:bg-emerald-100", "hover:bg-purple-100");
+                if (idx === q.correct) {
+                    btn.className = "p-4 sm:p-5 rounded-2xl border-4 border-emerald-500 bg-emerald-400 text-white font-bold text-base sm:text-lg flex items-center gap-3 shadow-md";
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = "p-4 sm:p-5 rounded-2xl border-4 border-rose-500 bg-rose-400 text-white font-bold text-base sm:text-lg flex items-center gap-3 animate-wiggle";
+                } else {
+                    btn.classList.add("opacity-50");
+                }
+            });
+
+            if (isCorrect) {
+                playSound("correct");
+                launchConfetti();
+
+                state.combo += 1;
+                updateComboUI();
+
+                const earnedXP = getQuestionRewardXP();
+                const earnedStars = state.isBossMode ? 3 : (state.combo >= 3 ? 2 : 1);
+
+                state.xp += earnedXP;
+                state.stars += earnedStars;
+                state.sessionScore += 1;
+                state.sessionXP += earnedXP;
+                updateHeaderUI();
+
+                const comboNote = state.combo >= 2 ? ` (${state.combo}x Combo bonusi bilan!)` : "";
+                feedbackBox.className = "mt-6 p-5 sm:p-6 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-left animate-pop";
+                feedbackTitle.className = "font-display text-xl sm:text-2xl font-bold text-emerald-700";
+                feedbackTitle.textContent = `Ajoyib yechim! +${earnedXP} XP va +${earnedStars} ⭐${comboNote}`;
+                feedbackDesc.className = "text-slate-700 font-semibold";
+                feedbackDesc.textContent = q.explanation || q.hint;
+            } else {
+                playSound("wrong");
+                state.combo = 0;
+                updateComboUI();
+
+                if (state.isBossMode) {
+                    state.bossLives -= 1;
+                    updateBossLivesUI();
+                }
+
+                feedbackBox.className = "mt-6 p-5 sm:p-6 rounded-2xl border-2 border-rose-300 bg-rose-50 text-left animate-pop";
+                feedbackTitle.className = "font-display text-xl sm:text-2xl font-bold text-rose-600";
+                feedbackTitle.textContent = isTimeout
+                    ? "⏰ Vaqt tugadi! Xavotir olma, yechimni o‘rganib ol:"
+                    : `Xato javob! To‘g‘risi: ${q.options[q.correct]}`;
+                feedbackDesc.className = "text-slate-700 font-semibold";
+                feedbackDesc.textContent = q.explanation || q.hint;
+            }
+
+            const outOfLives = state.isBossMode && state.bossLives <= 0;
+            const isLast = state.currentQuestionIndex >= state.activeQuestions.length - 1;
+
+            if (outOfLives) {
+                nextBtn.textContent = "Boss jangi yakuni 💔";
+            } else {
+                nextBtn.textContent = isLast ? "Natijani ko‘rish 🏆" : "Keyingi savol ➡️";
+            }
+
+            feedbackBox.classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            playSound("click");
+            if (state.isBossMode && state.bossLives <= 0) {
+                showQuizSummary(false);
+                return;
+            }
+
+            if (state.currentQuestionIndex < state.activeQuestions.length - 1) {
+                state.currentQuestionIndex += 1;
+                renderQuestion();
+            } else {
+                showQuizSummary(true);
+            }
+        }
+
+        function showQuizSummary(bossSurvived = true) {
+            clearQuestionTimer();
+            const subj = subjectsData.find(s => s.id === state.currentSubjectId);
+
+            document.getElementById("quiz-card").classList.add("hidden");
+            document.getElementById("quiz-summary").classList.remove("hidden");
+
+            const bossBtn = document.getElementById("summary-boss-btn");
+
+            if (state.isBossMode) {
+                bossBtn.classList.add("hidden");
+                if (bossSurvived && state.sessionScore >= 2) {
+                    playSound("win");
+                    launchConfetti();
+                    state.completedSubjects[`${subj.id}_boss`] = true;
+                    state.bossesDefeated += 1;
+                    document.getElementById("summary-emoji").textContent = "👑🐉";
+                    document.getElementById("summary-heading").textContent = `G‘ALABA! «${subj.title}» Bossi yengildi!`;
+                    document.getElementById("summary-stats").textContent =
+                        `Sen eng murakkab sinovdan muvaffaqiyatli o‘tding (${state.sessionScore}/${state.activeQuestions.length} to‘g‘ri)!`;
+                } else {
+                    playSound("wrong");
+                    document.getElementById("summary-emoji").textContent = "🛡️";
+                    document.getElementById("summary-heading").textContent = "Boss juda kuchli chiqdi!";
+                    document.getElementById("summary-stats").textContent =
+                        `Jonlaring tugadi yoki kamida 2 ta savolga to‘g‘ri javob kerak edi. Yana bir bor urinib ko‘r!`;
+                }
+            } else {
+                playSound("win");
+                launchConfetti();
+                state.completedSubjects[subj.id] = (state.completedSubjects[subj.id] || 0) + 1;
+                bossBtn.classList.remove("hidden");
+                document.getElementById("summary-emoji").textContent = "🎉";
+                document.getElementById("summary-heading").textContent = "Barakalla! Mashq yakunlandi!";
+                document.getElementById("summary-stats").textContent =
+                    `Sen «${subj.title}» bo‘limida ${state.activeQuestions.length} ta savoldan ${state.sessionScore} tasiga to‘g‘ri javob berding!`;
+            }
+
+            document.getElementById("summary-xp").textContent = `+${state.sessionXP} XP`;
+            document.getElementById("summary-stars").textContent = `+${state.sessionScore} ⭐`;
+
+            renderSubjects();
+        }
+
+        function startBossFromSummary() {
+            startSubject(state.currentSubjectId, true);
+        }
+
+        function restartCurrentSubject() {
+            startSubject(state.currentSubjectId, state.isBossMode);
+        }
+
+        // ==========================================
+        // 7. MUKOFOTLAR VA REYTING JADVALI
+        // ==========================================
+        function renderRewardsAndLeaderboard() {
+            const badgesGrid = document.getElementById("badges-grid");
+            badgesGrid.innerHTML = "";
+            let unlockedCount = 0;
+
+            badgesList.forEach(badge => {
+                const isUnlocked = badge.check();
+                if (isUnlocked) unlockedCount++;
+
+                const card = document.createElement("div");
+                card.className = isUnlocked
+                    ? "p-4 rounded-2xl border-3 border-amber-400 bg-gradient-to-br from-amber-50 to-yellow-100 flex items-center gap-4 shadow-sm"
+                    : "p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-65 flex items-center gap-4";
+
+                card.innerHTML = `
+                    <div class="text-4xl w-14 h-14 rounded-2xl ${isUnlocked ? 'bg-white shadow-sm' : 'bg-slate-200 grayscale'} flex items-center justify-center shrink-0">
+                        ${isUnlocked ? badge.icon : "🔒"}
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-bold text-slate-800">${badge.title}</h4>
+                            ${isUnlocked ? '<span class="text-[10px] font-extrabold bg-emerald-500 text-white px-2 py-0.5 rounded-full">OCHIQ</span>' : ''}
+                        </div>
+                        <p class="text-xs font-semibold text-slate-600 mt-0.5">${badge.desc}</p>
+                    </div>
+                `;
+                badgesGrid.appendChild(card);
+            });
+
+            document.getElementById("badges-unlocked-count").textContent = `${unlockedCount} / ${badgesList.length} Ochiq`;
+
+            const allPlayers = [
+                ...botPlayers,
+                { name: `${state.playerName} (Sen)`, avatar: state.avatar, xp: state.xp, isMe: true }
+            ].sort((a, b) => b.xp - a.xp);
+
+            const lbList = document.getElementById("leaderboard-list");
+            lbList.innerHTML = "";
+            const medals = ["🥇", "🥈", "🥉"];
+
+            allPlayers.forEach((player, index) => {
+                const row = document.createElement("div");
+                row.className = player.isMe
+                    ? "p-4 rounded-2xl border-3 border-indigo-500 bg-indigo-50 flex items-center justify-between shadow-sm"
+                    : "p-4 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-between";
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 sm:gap-4">
+                        <span class="font-display font-bold text-xl w-8 text-center">
+                            ${medals[index] || `#${index + 1}`}
+                        </span>
+                        <span class="text-3xl bg-slate-100 p-2 rounded-xl">${player.avatar}</span>
+                        <div>
+                            <div class="font-bold text-slate-800 text-base sm:text-lg">
+                                ${player.name}
+                            </div>
+                            <div class="text-xs font-semibold text-slate-500">
+                                ${getLevelInfo(player.xp).title}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="font-display font-bold text-indigo-700 bg-indigo-100 px-4 py-1.5 rounded-full text-sm sm:text-base">
+                        ⚡ ${player.xp} XP
+                    </div>
+                `;
+                lbList.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // 8. TABLARNI ALMASHTIRISH VA MODALLAR
+        // ==========================================
+        function switchTab(tabName) {
+            if (tabName !== "quiz") clearQuestionTimer();
+
+            const viewWorlds = document.getElementById("view-worlds");
+            const viewQuiz = document.getElementById("view-quiz");
+            const viewRewards = document.getElementById("view-rewards");
+
+            const tabWorldsBtn = document.getElementById("tab-worlds");
+            const tabRewardsBtn = document.getElementById("tab-rewards");
+
+            viewWorlds.classList.add("hidden");
+            viewQuiz.classList.add("hidden");
+            viewRewards.classList.add("hidden");
+
+            tabWorldsBtn.className = "btn-3d px-5 py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg bg-white text-slate-700 border-2 border-slate-200 hover:bg-sky-50 flex items-center gap-2 cursor-pointer";
+            tabRewardsBtn.className = "btn-3d px-5 py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg bg-white text-slate-700 border-2 border-slate-200 hover:bg-amber-50 flex items-center gap-2 cursor-pointer";
+
+            if (tabName === "worlds") {
+                viewWorlds.classList.remove("hidden");
+                tabWorldsBtn.className = "btn-3d px-5 py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg bg-sky-500 text-white border-2 border-sky-600 flex items-center gap-2 cursor-pointer";
+            } else if (tabName === "rewards") {
+                renderRewardsAndLeaderboard();
+                viewRewards.classList.remove("hidden");
+                tabRewardsBtn.className = "btn-3d px-5 py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg bg-amber-400 text-slate-900 border-2 border-amber-500 flex items-center gap-2 cursor-pointer";
+            } else if (tabName === "quiz") {
+                viewQuiz.classList.remove("hidden");
+            }
+        }
+
+        // Avatar modali
+        let selectedTempAvatar = state.avatar;
+
+        function openAvatarModal() {
+            playSound("click");
+            selectedTempAvatar = state.avatar;
+            document.getElementById("player-name-input").value = state.playerName;
+            renderAvatarChoices();
+            document.getElementById("avatar-modal").classList.remove("hidden");
+        }
+
+        function renderAvatarChoices() {
+            const container = document.getElementById("avatar-choices");
+            container.innerHTML = "";
+            avatars.forEach(av => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.onclick = () => {
+                    selectedTempAvatar = av;
+                    renderAvatarChoices();
+                };
+                btn.className = av === selectedTempAvatar
+                    ? "text-4xl p-3 rounded-2xl bg-sky-100 border-4 border-sky-500 scale-105 transition cursor-pointer"
+                    : "text-4xl p-3 rounded-2xl bg-slate-100 border-2 border-slate-200 hover:bg-slate-200 transition cursor-pointer";
+                btn.textContent = av;
+                container.appendChild(btn);
+            });
+        }
+
+        function saveProfile() {
+            playSound("correct");
+            const nameVal = document.getElementById("player-name-input").value.trim();
+            if (nameVal) state.playerName = nameVal;
+            state.avatar = selectedTempAvatar;
+            updateHeaderUI();
+            document.getElementById("avatar-modal").classList.add("hidden");
+            showToast("Profil yangilandi! ✨");
+        }
+
+        // Yangi savol qo'shish modali
+        function openAddQuestionModal() {
+            playSound("click");
+            document.getElementById("add-question-modal").classList.remove("hidden");
+        }
+
+        function closeAddQuestionModal() {
+            document.getElementById("add-question-modal").classList.add("hidden");
+        }
+
+        function handleAddQuestion(event) {
+            event.preventDefault();
+            const subjId = document.getElementById("new-q-subject").value;
+            const diff = document.getElementById("new-q-diff").value;
+            const text = document.getElementById("new-q-text").value.trim();
+            const visual = document.getElementById("new-q-emoji").value.trim() || "🌟";
+            const options = [
+                document.getElementById("new-q-opt0").value.trim(),
+                document.getElementById("new-q-opt1").value.trim(),
+                document.getElementById("new-q-opt2").value.trim(),
+                document.getElementById("new-q-opt3").value.trim()
+            ];
+            const correct = parseInt(document.getElementById("new-q-correct").value, 10);
+            const hint = document.getElementById("new-q-hint").value.trim() || "Shartlarni qismlarga bo‘lib yeching.";
+            const explanation = document.getElementById("new-q-explanation").value.trim();
+
+            const targetSubject = subjectsData.find(s => s.id === subjId);
+            if (targetSubject) {
+                const newQuestionObj = { diff, visual, text, options, correct, hint, explanation };
+                targetSubject.questions.push(newQuestionObj);
+                if (diff === "expert") {
+                    targetSubject.bossQuestions.push(newQuestionObj);
+                }
+            }
+
+            document.getElementById("custom-question-form").reset();
+            closeAddQuestionModal();
+            renderSubjects();
+            playSound("correct");
+            showToast(`«${targetSubject.title}» faniga yangi savol qo‘shildi! 🎉`);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast-msg");
+            toast.textContent = message;
+            toast.classList.remove("hidden");
+            setTimeout(() => toast.classList.add("hidden"), 3000);
+        }
+
+        // ==========================================
+        // 9. BOSHLANG'ICH ISHGA TUSHIRISH
+        // ==========================================
+        window.onload = function () {
+            updateHeaderUI();
+            renderSubjects();
+        };
+    </script>
+</body>
+</html>
